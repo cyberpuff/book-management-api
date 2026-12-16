@@ -9,6 +9,7 @@ A REST API for managing a collection of books, secured with Auth0 and backed by 
 - Create, read, update and delete books
 - Auth0 access tokens (RS256) checked for signature, expiry, audience and issuer
 - Input validation that returns clear 422 errors
+- Pagination with `limit` and `offset`
 - Partial updates: `PATCH` changes only the fields you send
 - API and database start together with Docker Compose
 - Automated tests that need no database or Auth0 account
@@ -19,13 +20,15 @@ Every endpoint needs an `Authorization: Bearer <token>` header.
 
 | Method | Path | Description | Success |
 |---|---|---|---|
-| GET | `/books` | List all books | 200 |
+| GET | `/books` | List books, one page at a time | 200 |
 | GET | `/books/{book_id}` | Get one book | 200 |
 | POST | `/books` | Create a book | 201 |
 | PATCH | `/books/{book_id}` | Update some fields of a book | 200 |
 | DELETE | `/books/{book_id}` | Delete a book | 204 |
 
 Errors: `401` missing or invalid token, `404` book not found, `422` invalid input.
+
+`GET /books` returns 20 books by default. Use `limit` (1 to 100) and `offset` to choose the page, for example `GET /books?limit=10&offset=20`.
 
 Example body for `POST /books`:
 
@@ -74,5 +77,4 @@ python -m pytest -v
 ## Planned improvements
 
 - Database migrations with Alembic
-- Pagination for `GET /books`
 - Auth0 scopes, so only some users can delete books

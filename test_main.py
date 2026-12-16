@@ -101,6 +101,35 @@ def test_missing_book_returns_404(client, method):
     assert client.request(method, "/books/999", json=body).status_code == 404
 
 
+# ---------- Pagination ----------
+
+def add_books(client, count):
+    for number in range(1, count + 1):
+        client.post("/books", json={"title": f"Book {number}", "author": "Someone"})
+
+
+def get_ids(client, url):
+    return [book["id"] for book in client.get(url).json()]
+
+
+def test_returns_20_books_by_default(client):
+    add_books(client, 25)
+    assert get_ids(client, "/books") == list(range(1, 21))
+
+
+def test_limit_and_offset_choose_the_page(client):
+    add_books(client, 5)
+    assert get_ids(client, "/books?limit=2") == [1, 2]
+    assert get_ids(client, "/books?limit=2&offset=2") == [3, 4]
+    assert get_ids(client, "/books?limit=2&offset=4") == [5]
+    assert get_ids(client, "/books?limit=2&offset=6") == []
+
+
+@pytest.mark.parametrize("query", ["limit=0", "limit=101", "limit=abc", "offset=-1"])
+def test_bad_page_values_return_422(client, query):
+    assert client.get(f"/books?{query}").status_code == 422
+
+
 # ---------- Bad input ----------
 
 @pytest.mark.parametrize(

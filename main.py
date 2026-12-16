@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from auth import verify_token
@@ -10,8 +10,14 @@ from schemas import BookCreate, BookUpdate, BookOut
 app = FastAPI()
 
 @app.get("/books", response_model=list[BookOut])
-def get_books(db: Session = Depends(get_db), user: dict = Depends(verify_token)):
-    return db.scalars(select(Book)).all()
+def get_books(
+    limit: int = Query(20, ge=1, le=100, description="How many books to return"),
+    offset: int = Query(0, ge=0, le=1_000_000, description="How many books to skip"),
+    db: Session = Depends(get_db),
+    user: dict = Depends(verify_token),
+):
+    query = select(Book).order_by(Book.id).limit(limit).offset(offset)
+    return db.scalars(query).all()
 
 
 @app.get("/books/{book_id}", response_model=BookOut)
