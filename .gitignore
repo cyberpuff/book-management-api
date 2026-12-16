@@ -1,0 +1,10 @@
+
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+docker-compose.backup.txt
+
+.vscode/

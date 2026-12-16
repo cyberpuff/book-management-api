@@ -1,0 +1,78 @@
+# Book Management API
+
+A REST API for managing a collection of books, secured with Auth0 and backed by PostgreSQL.
+
+**Stack:** Python, FastAPI, SQLAlchemy, PostgreSQL, Auth0 (JWT), Docker, pytest
+
+## Features
+
+- Create, read, update and delete books
+- Auth0 access tokens (RS256) checked for signature, expiry, audience and issuer
+- Input validation that returns clear 422 errors
+- Partial updates: `PATCH` changes only the fields you send
+- API and database start together with Docker Compose
+- Automated tests that need no database or Auth0 account
+
+## Endpoints
+
+Every endpoint needs an `Authorization: Bearer <token>` header.
+
+| Method | Path | Description | Success |
+|---|---|---|---|
+| GET | `/books` | List all books | 200 |
+| GET | `/books/{book_id}` | Get one book | 200 |
+| POST | `/books` | Create a book | 201 |
+| PATCH | `/books/{book_id}` | Update some fields of a book | 200 |
+| DELETE | `/books/{book_id}` | Delete a book | 204 |
+
+Errors: `401` missing or invalid token, `404` book not found, `422` invalid input.
+
+Example body for `POST /books`:
+
+```json
+{"title": "Dune", "author": "Frank Herbert", "published_year": 1965}
+```
+
+## Run it
+
+You need [Docker](https://www.docker.com/) and an Auth0 account.
+
+1. In Auth0, create an API. In `auth.py`, set `AUTH0_DOMAIN` to your Auth0 domain and `API_AUDIENCE` to the API's identifier.
+2. Create your settings file, then set your own password in it:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Start the API and the database:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Open http://127.0.0.1:8000/docs, click **Authorize** and paste an access token from your Auth0 API's **Test** tab.
+
+## Run the tests
+
+```bash
+python -m pip install -r requirements.txt pytest httpx2
+python -m pytest -v
+```
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `main.py` | API endpoints |
+| `auth.py` | Auth0 token verification |
+| `models.py` | Database table |
+| `schemas.py` | Request and response validation |
+| `database.py` | Database connection |
+| `db/init.sql` | Creates the table and a sample book |
+| `test_main.py` | Automated tests |
+
+## Planned improvements
+
+- Database migrations with Alembic
+- Pagination for `GET /books`
+- Auth0 scopes, so only some users can delete books
