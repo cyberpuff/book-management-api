@@ -9,10 +9,13 @@ import os
 os.environ["DATABASE_URL"] = "sqlite://"
 
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import jwt
 import pytest
+from alembic import command
+from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -146,6 +149,15 @@ def test_bad_input_returns_422(client, bad):
     client.post("/books", json=DUNE)
     assert client.post("/books", json={**DUNE, **bad}).status_code == 422
     assert client.patch("/books/1", json=bad).status_code == 422
+
+
+# ---------- Database migrations ----------
+
+def test_migrations_match_models():
+    """Fails if models.py was changed without adding a migration."""
+    config = Config(Path(__file__).with_name("alembic.ini"))
+    command.upgrade(config, "head")
+    command.check(config)
 
 
 # ---------- Login ----------

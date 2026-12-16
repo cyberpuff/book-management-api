@@ -2,7 +2,7 @@
 
 A REST API for managing a collection of books, secured with Auth0 and backed by PostgreSQL.
 
-**Stack:** Python, FastAPI, SQLAlchemy, PostgreSQL, Auth0 (JWT), Docker, pytest
+**Stack:** Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Auth0 (JWT), Docker, pytest
 
 ## Features
 
@@ -11,6 +11,7 @@ A REST API for managing a collection of books, secured with Auth0 and backed by 
 - Input validation that returns clear 422 errors
 - Pagination with `limit` and `offset`
 - Partial updates: `PATCH` changes only the fields you send
+- Database migrations with Alembic, applied automatically on startup
 - API and database start together with Docker Compose
 - Automated tests that need no database or Auth0 account
 
@@ -62,6 +63,17 @@ python -m pip install -r requirements.txt pytest httpx2
 python -m pytest -v
 ```
 
+## Change the database
+
+After you edit `models.py`, with the containers running:
+
+```bash
+alembic revision --autogenerate -m "describe the change"
+docker compose up -d --build
+```
+
+The first command creates a new file in `migrations/versions`. Read it before you apply it. The second command applies it and restarts the API. `alembic` runs on your own machine here, so it needs the packages in `requirements.txt` and the `DATABASE_URL` in `.env`.
+
 ## Project structure
 
 | File | Purpose |
@@ -71,10 +83,9 @@ python -m pytest -v
 | `models.py` | Database table |
 | `schemas.py` | Request and response validation |
 | `database.py` | Database connection |
-| `db/init.sql` | Creates the table and a sample book |
+| `migrations/` | Alembic database migrations |
 | `test_main.py` | Automated tests |
 
 ## Planned improvements
 
-- Database migrations with Alembic
 - Auth0 scopes, so only some users can delete books
