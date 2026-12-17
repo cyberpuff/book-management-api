@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 Text255 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
 Year = Annotated[int, Field(ge=0, le=2100)]
+Genre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 
 
 class BookCreate(BaseModel):
@@ -17,6 +18,7 @@ class BookCreate(BaseModel):
     title: Text255
     author: Text255
     published_year: Year | None = None
+    genre: Genre | None = None
 
 
 class BookUpdate(BaseModel):
@@ -25,6 +27,7 @@ class BookUpdate(BaseModel):
     title: Text255 | None = None
     author: Text255 | None = None
     published_year: Year | None = None
+    genre: Genre | None = None
 
     @field_validator("title", "author")
     @classmethod
@@ -41,3 +44,6 @@ class BookOut(BaseModel):
     title: str
     author: str
     published_year: int | None = None
+    genre: str | None = None
+    
+

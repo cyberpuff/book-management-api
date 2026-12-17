@@ -26,9 +26,7 @@ import auth
 from database import Base, get_db
 from main import app
 
-DUNE = {"title": "Dune", "author": "Frank Herbert", "published_year": 1965}
-
-
+DUNE = {"title": "Dune", "author": "Frank Herbert", "published_year": 1965, "genre": "Science fiction"}
 @pytest.fixture
 def anonymous():
     """A client that is not logged in, with a new empty database."""
